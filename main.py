@@ -10,7 +10,7 @@ from extencoes import db
 app = Flask(__name__, template_folder="frontend", static_folder="statics")
 CORS(app)
 
-app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://loopeddb_user:opICNTSdSYvmgYwgLFx7quCBej0wjIml@dpg-d3h8diffte5s73co36s0-a.oregon-postgres.render.com/loopeddb"
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get('DATABASE_URL')
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
