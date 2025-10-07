@@ -3,6 +3,7 @@ from flask import Flask, jsonify, request
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_cors import CORS
 from flask import render_template
+from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__, template_folder="frontend", static_folder="statics")
 CORS(app)
