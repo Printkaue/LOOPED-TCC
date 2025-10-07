@@ -1,36 +1,34 @@
-import sqlite3, os, random
+import os, random
 from flask import Flask, jsonify, request
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_cors import CORS
 from flask import render_template
 from flask_sqlalchemy import SQLAlchemy
+from modelos import Usuario, Questao
+from extencoes import db
 
 app = Flask(__name__, template_folder="frontend", static_folder="statics")
 CORS(app)
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "looped.db")
+app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://loopeddb_user:opICNTSdSYvmgYwgLFx7quCBej0wjIml@dpg-d3h8diffte5s73co36s0-a.oregon-postgres.render.com/loopeddb"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
+db.init_app(app)
 
 
 def get_random_questao():
-    conn = sqlite3.connect(DB_PATH)
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM questoes")
-    todas = cursor.fetchall()
-    conn.close()
-
+    todas = Questao.query.all()
     questao = random.choice(todas)
     return {
-        "id": questao[0],
-        "enunciado": questao[1],
+        "id": questao.id,
+        "enunciado": questao.enunciado,
         "alternativas": {
-            "alter1": questao[2],
-            "alter2": questao[3],
-            "alter3": questao[4],
-            "alter4": questao[5]
+            "alter1": questao.alter1,
+            "alter2": questao.alter2,
+            "alter3": questao.alter3,
+            "alter4": questao.alter4
         },
-        "altercorrect": questao[6]
+        "altercorrect": questao.altercorrect
     }
 
 #Acesso das paginas
@@ -68,58 +66,36 @@ def adicionarconta():
     senha = data.get("senha")
     tipo_conta = data.get("tipo", "normal")  
 
-    if not email or not senha or not tipo_conta:
+    if not email or not senha:
         return jsonify({"erro": "Preencha todos os campos"}), 400
 
     senha_h = generate_password_hash(senha)
 
-    print("DEBUG:", data)
     try:
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        cursor.execute(
-            "INSERT INTO usuarios (email, senha_h, tipo_conta) VALUES (?, ?, ?)",
-            (email, senha_h, tipo_conta)
-        )
-        conn.commit()
-        conn.close()
+        novo_usuario = Usuario(email=email, senha_h=senha_h, tipo_conta=tipo_conta)
+        db.session.add(novo_usuario)
+        db.session.commit()
         return jsonify({"mensagem": "Conta criada com sucesso!"}), 201
-    except sqlite3.IntegrityError:
-        return jsonify({"erro": "Email já cadastrado"}), 400
     except Exception as e:
         print(e)
-        return jsonify({"erro": "CONTA NAO FOI CRIADA"}), 500
+        return jsonify({"erro": "Email já cadastrado ou erro no servidor"}), 400
 
 
-@app.route('/login', methods=['POST']) 
+@app.route('/login', methods=['POST'])
 def fazerlogin():
     data = request.json
     email = data.get("email")
     senha = data.get("senha")
 
     if not email or not senha:
-        print("esta faltando algo...")
+        return jsonify({"erro": "Email e senha obrigatórios"}), 400
 
-    try:
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        cursor.execute("SELECT senha_h, tipo_conta FROM usuarios WHERE email = ?", (email,))
-        resultado = cursor.fetchone()
-        conn.close()
+    usuario = Usuario.query.filter_by(email=email).first()
+    if not usuario or not check_password_hash(usuario.senha_h, senha):
+        return jsonify({"erro": "Email ou senha incorretos"}), 401
 
-        senha_h, tipo_conta = resultado
+    return jsonify({"mensagem": "Login realizado com sucesso", "login": usuario.email, "tipo_conta": usuario.tipo_conta})
 
-        if not resultado:
-            return jsonify({"erro": "Email ou senha incorretos"}), 401
-
-        if check_password_hash(senha_h, senha):
-            return jsonify({"mensagem": "login realizado com sucesso", "login": email, "tipo_conta": tipo_conta})
-        else:
-            return jsonify({"mensagem": "senha ou email incorretos"}), 401
-        
-    except Exception as e:
-        print(e)
-        return jsonify({"erro": "Erro no servidor"}), 500
 
 if __name__ == "__main__":
     app.run(debug=True)
