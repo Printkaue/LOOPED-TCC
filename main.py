@@ -6,14 +6,25 @@ from flask import render_template
 from flask_sqlalchemy import SQLAlchemy
 from modelos import Usuario, Questao
 from extencoes import db
+import logging
 
 app = Flask(__name__, template_folder="frontend", static_folder="statics")
 CORS(app)
 
-app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://loopeddb_user:opICNTSdSYvmgYwgLFx7quCBej0wjIml@dpg-d3h8diffte5s73co36s0-a.oregon-postgres.render.com/loopeddb"
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get('DATABASE_URL')
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
+
+logging.basicConfig(level=logging.INFO)
+
+with app.app_context():
+    try:
+        db.engine.execute("SELECT 1")  # Testa a conexão
+        logging.info("✅ Conexão com o banco funcionando!")
+    except Exception as e:
+        logging.error("❌ Erro ao conectar no banco: %s", e)
+
 
 
 def get_random_questao():
