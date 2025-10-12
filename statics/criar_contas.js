@@ -7,7 +7,7 @@ async function criarconta() {
     try {
 
         // MANDA TUDO EM FORMATO DE JSON PRO BACKEND
-        const resposta = await fetch("http://127.0.0.1:5000/criarconta", {
+        const resposta = await fetch("https://looped-tcc.onrender.com/criarconta", {
             method: "POST",
             headers: { "Content-Type": "application/json" }, 
             body: JSON.stringify({ email, senha, tipo})
