@@ -20,10 +20,12 @@ logging.basicConfig(level=logging.INFO)
 
 with app.app_context():
     try:
-        db.engine.execute("SELECT 1")  # Testa a conexão
+        with db.engine.connect() as conn:
+            conn.execute("SELECT 1")  # Teste de conexão
         logging.info("✅ Conexão com o banco funcionando!")
     except Exception as e:
         logging.error("❌ Erro ao conectar no banco: %s", e)
+
 
 
 
