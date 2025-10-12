@@ -16,18 +16,6 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
 
-logging.basicConfig(level=logging.INFO)
-
-with app.app_context():
-    try:
-        with db.engine.connect() as conn:
-            conn.execute("SELECT 1")  # Teste de conexão
-        logging.info("✅ Conexão com o banco funcionando!")
-    except Exception as e:
-        logging.error("❌ Erro ao conectar no banco: %s", e)
-
-
-
 
 def get_random_questao():
     todas = Questao.query.all()
