@@ -2,7 +2,7 @@ let cont = 0;
 const totalQuestoes = 5;
 
 function carregarQuestao() {
-    fetch("http://127.0.0.1:5000/questao")
+    fetch("https://looped-tcc.onrender.com/questao")
         .then(res => res.json())
         .then(q => {
             document.getElementById("texto_enunciado").innerText = q.enunciado;
