@@ -24,7 +24,8 @@ async function logar(){
 
 
     } catch(erro){
-        alert("NAO FOI POSSIVEL LOGAR NESSA CONTA")
+       console.error("Erro ao logar:", erro); // Vai aparecer no console do navegador
+       alert("Não foi possível logar. Detalhes no console.");
     }
 
 }
