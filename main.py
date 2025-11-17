@@ -11,11 +11,12 @@ import logging
 app = Flask(__name__, template_folder="frontend", static_folder="statics")
 CORS(app)
 
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get('DATABASE_URL')
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get('DATABASE_URL', 'sqlite:///looped_local.db')
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
 
+print("BANCO USADO:", os.path.abspath("looped_local.db"))
 
 def get_random_questao():
     todas = Questao.query.all()
@@ -99,4 +100,7 @@ def fazerlogin():
 
 
 if __name__ == "__main__":
+    with app.app_context():
+        db.create_all()
+
     app.run(debug=True)

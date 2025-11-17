@@ -1,8 +1,14 @@
+const host = window.location.hostname;
+
+const API_URL = (host === "localhost" || host === "127.0.0.1")
+  ? "http://127.0.0.1:5000"
+  : "https://looped-tcc.onrender.com";
+
 async function logar(){
     const email = document.getElementById("email").value;
     const senha = document.getElementById("senha").value;
     try{
-        const resposta = await fetch("https://looped-tcc.onrender.com/login", {
+        const resposta = await fetch(`${API_URL}/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" }, 
             body: JSON.stringify({email, senha})

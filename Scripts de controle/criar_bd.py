@@ -1,7 +1,7 @@
 import sqlite3, os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "looped.db")
+DB_PATH = os.path.join(BASE_DIR, "looped_local.db")
 
 conn = sqlite3.connect(DB_PATH)
 cursor = conn.cursor()

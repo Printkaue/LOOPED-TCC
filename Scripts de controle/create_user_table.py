@@ -2,7 +2,7 @@ import sqlite3, os
 
 # Caminho do banco no mesmo diretório do main.py
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "looped.db")
+DB_PATH = os.path.join(BASE_DIR, "looped_local.db")
 
 # Função que garante que a tabela existe
 def criar_tabela_usuarios():

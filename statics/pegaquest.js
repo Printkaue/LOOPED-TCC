@@ -1,8 +1,14 @@
 let cont = 0;
 const totalQuestoes = 5;
 
+const host = window.location.hostname;
+
+const API_URL = (host === "localhost" || host === "127.0.0.1")
+  ? "http://127.0.0.1:5000"
+  : "https://looped-tcc.onrender.com";
+
 function carregarQuestao() {
-    fetch("https://looped-tcc.onrender.com/questao")
+    fetch(`${API_URL}/questao`)
         .then(res => res.json())
         .then(q => {
             document.getElementById("texto_enunciado").innerText = q.enunciado;
