@@ -1,0 +1,81 @@
+/* ====== RESET ====== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: rgb(0, 0, 0);
+  font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+}
+
+/* ====== CABEÇALHO ====== */
+.cabesalho {
+  background-color: rgb(36, 36, 36);
+  width: 100%;
+  height: 100px;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cabesalho h1 {
+  color: blueviolet;
+  user-select: none;
+  margin: 0;
+}
+
+/* ====== BOTÕES ====== */
+button {
+  padding: 12px 20px;
+  background-color: blueviolet;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: bold;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:hover {
+  transform: scale(1.07);
+  box-shadow: 0 0 10px blueviolet;
+}
+
+/* ====== CORPO ====== */
+.corpo {
+  padding: 20px;
+  min-height: calc(100vh - 100px);
+  width: 100%;
+}
+
+/* ====== ÁREA DE RESULTADOS ====== */
+.rrr {
+  color: white;
+  padding: 20px;
+  margin-top: 20px;
+  background-color: rgb(20, 20, 20);
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(138, 43, 226, 0.3);
+}
+
+/* Questões e usuários */
+.item {
+  background-color: rgb(36, 36, 36);
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  color: white;
+  border-left: 4px solid blueviolet;
+}
+
+.item b {
+  color: blueviolet;
+}
+
+hr {
+  border: 1px solid rgb(60, 0, 100);
+}

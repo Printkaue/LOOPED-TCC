@@ -54,6 +54,10 @@ def creates():
 def profsc():
     return render_template('index_prof.html')
 
+@app.route('/adm.html')
+def admscr():
+    return render_template('adm.html')
+
 
 #meche com o banco de dados 
 @app.route('/questao')
@@ -98,8 +102,37 @@ def fazerlogin():
 
     return jsonify({"mensagem": "Login realizado com sucesso", "login": usuario.email, "tipo_conta": usuario.tipo_conta})
 
-with app.app_context():
-    db.create_all()
+#Funçoes de ADM
+@app.route("/api/questoes")
+def api_questoes():
+    questoes = Questao.query.all()
+    data = [{
+        "id": q.id,
+        "enunciado": q.enunciado,
+        "alter1": q.alter1,
+        "alter2": q.alter2,
+        "alter3": q.alter3,
+        "alter4": q.alter4,
+        "correta": q.altercorrect
+    } for q in questoes]
+
+    return data
+
+@app.route("/api/usuarios")
+def api_usuarios():
+    usuarios = Usuario.query.all()
+    data = [{
+        "id": u.id,
+        "email": u.email,
+        "tipo": u.tipo_conta
+    } for u in usuarios]
+
+    return data
+
+
+
+#with app.app_context():
+ #   db.create_all()
 
 
 if __name__ == "__main__":
