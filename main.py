@@ -138,9 +138,6 @@ def add_questao():
         if c not in data or data[c].strip() == "":
             return jsonify({"status": "erro", "msg": f"Campo '{c}' vazio."})
 
-    if data["altercorrect"] not in ["1", "2", "3", "4"]:
-        return jsonify({"status": "erro", "msg": "Alternativa correta inválida!"})
-
     nova = Questao(
         enunciado=data["enunciado"],
         alter1=data["alter1"],
