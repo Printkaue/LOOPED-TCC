@@ -129,8 +129,34 @@ def api_usuarios():
 
     return data
 
+@app.route("/add_questao", methods=["POST"])
+def add_questao():
+    data = request.get_json()
+
+    campos = ["enunciado", "alter1", "alter2", "alter3", "alter4", "altercorrect"]
+    for c in campos:
+        if c not in data or data[c].strip() == "":
+            return jsonify({"status": "erro", "msg": f"Campo '{c}' vazio."})
+
+    if data["altercorrect"] not in ["1", "2", "3", "4"]:
+        return jsonify({"status": "erro", "msg": "Alternativa correta inválida!"})
+
+    nova = Questao(
+        enunciado=data["enunciado"],
+        alter1=data["alter1"],
+        alter2=data["alter2"],
+        alter3=data["alter3"],
+        alter4=data["alter4"],
+        altercorrect=data["altercorrect"]
+    )
+
+    db.session.add(nova)
+    db.session.commit()
+
+    return jsonify({"status": "ok", "msg": "Questão adicionada."})
 
 
+#ATENÇAO !!!! A LINHA A BAIXO SO DEVE SER DESCOMENTADA CASO O BANCO DE DADOS QUE ESTA ONLINE SEJA APAGADO
 #with app.app_context():
  #   db.create_all()
 

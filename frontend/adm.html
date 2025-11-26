@@ -14,10 +14,41 @@
 
 <button onclick="listarQuestoes()">Listar Questões</button>
 <button onclick="listarUsuarios()">Listar Usuários</button>
+<button id="btn-toggle">Adicionar Questão</button>
 
 <hr>
 
 <div class="rrr" id="resultado"></div>
+
+<div class="corpo" id="conteudo" style="display: none;">
+
+    <form id="formQuestao" class="formulario">
+        <h2 class="form_title">Adicionar Questão</h2>
+
+        <label>Enunciado:</label>
+        <textarea id="enunciado"></textarea>
+
+        <label>Alternativa 1:</label>
+        <input type="text" id="alter1">
+
+        <label>Alternativa 2:</label>
+        <input type="text" id="alter2">
+
+        <label>Alternativa 3:</label>
+        <input type="text" id="alter3">
+
+        <label>Alternativa 4:</label>
+        <input type="text" id="alter4">
+
+        <label>Alternativa correta (1,2,3 ou 4):</label>
+        <input type="text" id="altercorrect">
+
+        <button type="button" class="btn" onclick="enviarQuestao()">Salvar</button>
+
+        <p id="resp" class="resp_text"></p>
+    </form>
+
+</div>
 
 </body>
 <script src="statics/pegar_questoes.js"></script>
