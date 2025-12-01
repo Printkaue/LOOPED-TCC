@@ -6,7 +6,7 @@ class Usuario(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     senha_h = db.Column(db.String(200), nullable=False)
     tipo_conta = db.Column(db.String(50), default="normal")
-    pontos = db.colum(db.Integer, default = 0)
+    pontos = db.Column(db.Integer, default=0)
 
 class Questao(db.Model):
     __tablename__ = "questoes"
