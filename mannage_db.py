@@ -24,7 +24,7 @@ def listarcontas():
         
         print('===== Lista de Usuários =====')
         for u in usuarios:
-            print(f"ID: {u.id} | | Email: {u.email} | Tipo: {u.tipo_conta}")
+            print(f"ID: {u.id} | | Email: {u.email} | Tipo: {u.tipo_conta} | Pontos: {u.pontos}")
         print("")
 
 # ✅ Adicionar nova questão

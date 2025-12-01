@@ -152,7 +152,7 @@ def add_questao():
 
     return jsonify({"status": "ok", "msg": "Questão adicionada."})
 
-@app.route('/rankingupdate')
+@app.route('/rank')
 def carregar_ranking():
 
     top3 = Usuario.query.order_by(Usuario.pontos.desc()).limit(3).all()
@@ -167,6 +167,12 @@ def carregar_ranking():
 #ATENÇAO !!!! A LINHA A BAIXO SO DEVE SER DESCOMENTADA CASO O BANCO DE DADOS QUE ESTA ONLINE SEJA APAGADO
 #with app.app_context():
  #   db.create_all()
+
+@app.route("/resetdb")
+def resetdb():
+    db.drop_all()
+    db.create_all()
+    return "Banco recriado com sucesso!"
 
 
 if __name__ == "__main__":
