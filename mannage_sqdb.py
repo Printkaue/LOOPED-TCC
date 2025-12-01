@@ -35,7 +35,7 @@ def listarcontas():
     conn = conectar()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT id, email, tipo_conta FROM usuarios")
+    cursor.execute("SELECT id, email, tipo_conta, pontos FROM usuarios")
     usuarios = cursor.fetchall()
 
     conn.close()
@@ -46,7 +46,7 @@ def listarcontas():
 
     print("===== Lista de Usuários =====")
     for u in usuarios:
-        print(f"ID: {u[0]} | Email: {u[1]} | Tipo: {u[2]}")
+        print(f"ID: {u[0]} | Email: {u[1]} | Tipo: {u[2]} | Pontos: {u[3]}")
     print("")
 
 
