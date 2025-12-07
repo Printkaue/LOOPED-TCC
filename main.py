@@ -6,6 +6,7 @@ from flask import render_template
 from flask_sqlalchemy import SQLAlchemy
 from modelos import Usuario, Questao
 from extencoes import db
+from flask import session
 import logging
 
 app = Flask(__name__, template_folder="frontend", static_folder="statics")
@@ -17,6 +18,8 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)
 
 print("BANCO USADO:", os.path.abspath("looped_local.db"))
+
+app.secret_key = os.environ.get("SECRET_KEY", os.urandom(32))
 
 def get_random_questao():
     todas = Questao.query.all()
@@ -100,6 +103,9 @@ def fazerlogin():
     if not usuario or not check_password_hash(usuario.senha_h, senha):
         return jsonify({"erro": "Email ou senha incorretos"}), 401
 
+    #Salva a sessao do usuario atual 
+    session["user_id"] = usuario.id
+
     return jsonify({"mensagem": "Login realizado com sucesso", "login": usuario.email, "tipo_conta": usuario.tipo_conta})
 
 #Funçoes de ADM
@@ -162,6 +168,30 @@ def carregar_ranking():
         for u in top3
     ]
     return jsonify(resultado)
+
+@app.route('/addpontos', methods=['POST'])
+def adicionarpontos():
+    if "user_id" not in session:
+        return jsonify({"erro": "Usuário não logado"}), 401
+
+    data = request.json
+    pontos = data.get("pontos")
+
+    if pontos is None:
+        return jsonify({"erro": "Informe quantos pontos adicionar"}), 400
+
+    usuario = Usuario.query.get(session["user_id"])
+
+    if not usuario:
+        return jsonify({"erro": "Usuário não encontrado"}), 404
+
+    usuario.pontos += int(pontos)
+    db.session.commit()
+
+    return jsonify({
+        "mensagem": "Pontos adicionados com sucesso!",
+        "pontos_totais": usuario.pontos
+    })
 
 
 #ATENÇAO !!!! A LINHA A BAIXO SO DEVE SER DESCOMENTADA CASO O BANCO DE DADOS QUE ESTA ONLINE SEJA APAGADO

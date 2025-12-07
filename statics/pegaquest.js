@@ -21,6 +21,7 @@ function carregarQuestao() {
             function checarResposta(escolha) {
                 if (escolha === q.altercorrect) {
                     alert('✅ Resposta correta!');
+                    adicionarPontos(10);
                 } else {
                     alert('❌ Resposta errada!');
                 }
@@ -46,3 +47,25 @@ function carregarQuestao() {
 }
 
 carregarQuestao();
+
+//Funçaoo para adicionar pontos 
+async function adicionarPontos(qtd) {
+    try {
+        const req = await fetch(`${API_URL}/addpontos`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pontos: qtd })
+        });
+
+        const json = await req.json();
+
+        if (req.status !== 200) {
+            alert("Erro: " + (json.erro || "Não foi possível adicionar pontos."));
+            return;
+        }
+
+        alert(`+${qtd} pontos! Total atual: ${json.pontos_totais}`);
+    } catch (err) {
+        alert("Erro ao conectar ao servidor.");
+    }
+}
