@@ -13,7 +13,7 @@ def listarquestoes():
     conn = conectar()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT id, enunciado, alter1, alter2, alter3, alter4, altercorrect FROM questoes")
+    cursor.execute("SELECT id, enunciado, alter1, alter2, alter3, alter4, altercorrect, feddback FROM questoes")
     questoes = cursor.fetchall()
 
     conn.close()
@@ -24,7 +24,7 @@ def listarquestoes():
 
     print("===== Lista de Questões =====")
     for q in questoes:
-        print(f"ID: {q[0]} | {q[1]} | Alternativas: [{q[2]}, {q[3]}, {q[4]}, {q[5]}] | Correta: {q[6]}")
+        print(f"ID: {q[0]} | {q[1]} | Alternativas: [{q[2]}, {q[3]}, {q[4]}, {q[5]}] | Correta: {q[6]} | Feddback: {q[7]}")
     print("")
 
 
@@ -60,14 +60,15 @@ def adicionarquestoes():
     alter3 = input("Alter3: ")
     alter4 = input("Alter4: ")
     altercorrect = input("Alternativa correta: ")
+    feddback = input("Qual o feedeback de erro dessa questao ?")
 
     conn = conectar()
     cursor = conn.cursor()
 
     cursor.execute("""
-        INSERT INTO questoes (enunciado, alter1, alter2, alter3, alter4, altercorrect)
-        VALUES (?, ?, ?, ?, ?, ?)
-    """, (enunciado, alter1, alter2, alter3, alter4, altercorrect))
+        INSERT INTO questoes (enunciado, alter1, alter2, alter3, alter4, altercorrect, feddback)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, (enunciado, alter1, alter2, alter3, alter4, altercorrect, feddback))
 
     conn.commit()
     conn.close()

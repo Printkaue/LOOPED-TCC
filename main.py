@@ -21,6 +21,7 @@ print("BANCO USADO:", os.path.abspath("looped_local.db"))
 
 app.secret_key = os.environ.get("SECRET_KEY", os.urandom(32))
 
+#Funçao que pega as questoes 
 def get_random_questao():
     todas = Questao.query.all()
     questao = random.choice(todas)
@@ -33,7 +34,8 @@ def get_random_questao():
             "alter3": questao.alter3,
             "alter4": questao.alter4
         },
-        "altercorrect": questao.altercorrect
+        "altercorrect": questao.altercorrect,
+        "feedback": questao.feddback
     }
 
 #Acesso das paginas
@@ -139,7 +141,7 @@ def api_usuarios():
 def add_questao():
     data = request.get_json()
 
-    campos = ["enunciado", "alter1", "alter2", "alter3", "alter4", "altercorrect"]
+    campos = ["enunciado", "alter1", "alter2", "alter3", "alter4", "altercorrect", "feddback"]
     for c in campos:
         if c not in data or data[c].strip() == "":
             return jsonify({"status": "erro", "msg": f"Campo '{c}' vazio."})
@@ -150,7 +152,8 @@ def add_questao():
         alter2=data["alter2"],
         alter3=data["alter3"],
         alter4=data["alter4"],
-        altercorrect=data["altercorrect"]
+        altercorrect=data["altercorrect"],
+        feddback=data["feddback"]
     )
 
     db.session.add(nova)
@@ -195,8 +198,9 @@ def adicionarpontos():
 
 
 #ATENÇAO !!!! A LINHA A BAIXO SO DEVE SER DESCOMENTADA CASO O BANCO DE DADOS QUE ESTA ONLINE SEJA APAGADO
+
 #with app.app_context():
- #   db.create_all()
+#   db.create_all()
 
 
 if __name__ == "__main__":

@@ -72,7 +72,8 @@ async function enviarQuestao() {
         alter2: document.getElementById("alter2").value,
         alter3: document.getElementById("alter3").value,
         alter4: document.getElementById("alter4").value,
-        altercorrect: document.getElementById("altercorrect").value
+        altercorrect: document.getElementById("altercorrect").value,
+        feddback: document.getElementById("feedback").value
     };
 
     const resp = document.getElementById("resp");

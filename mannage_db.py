@@ -11,7 +11,7 @@ def listarquestoes():
         
         print('===== Lista de Questões =====')
         for q in questoes:
-            print(f"ID: {q.id} | {q.enunciado} | Alternativas: [{q.alter1}, {q.alter2}, {q.alter3}, {q.alter4}] | Correta: {q.altercorrect}")
+            print(f"ID: {q.id} | {q.enunciado} | Alternativas: [{q.alter1}, {q.alter2}, {q.alter3}, {q.alter4}] | Correta: {q.altercorrect} | Feedbcak: {q.feddback}")
         print("")
 
 # ✅ Função para listar todos os usuários
@@ -36,6 +36,7 @@ def adicionarquestoes():
         alter3 = input("Alter3: ")
         alter4 = input("Alter4: ")
         altercorrect = input("Alternativa correta: ")
+        feddback = input("Adicione um feddback para a questao: ")
 
         nova = Questao(
             enunciado=enunciado,
@@ -43,7 +44,8 @@ def adicionarquestoes():
             alter2=alter2,
             alter3=alter3,
             alter4=alter4,
-            altercorrect=altercorrect
+            altercorrect=altercorrect,
+            feddback=feddback
         )
 
         db.session.add(nova)

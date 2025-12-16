@@ -17,3 +17,4 @@ class Questao(db.Model):
     alter3 = db.Column(db.Text, nullable=False)
     alter4 = db.Column(db.Text, nullable=False)
     altercorrect = db.Column(db.String(50), nullable=False)
+    feddback = db.Column(db.Text, default="")

@@ -1,5 +1,8 @@
 import sqlite3
 
+#Esse codigo é uma gambiarra pra mecher no sqlite (banco local) kkkkk
+#Eu sei que tem um sofware pra isso mas vamos terminar assim  mesmo
+
 DB_NAME = "instance/looped_local.db"
 def conectar():
     return sqlite3.connect(DB_NAME)
@@ -7,6 +10,8 @@ def conectar():
 conn = conectar()
 cursor = conn.cursor()
 
-cursor.execute("""ALTER TABLE usuarios ADD COLUMN pontos INTEGER DEFAULT 0""")
+#Linha que deve ser executada
+cursor.execute("""ALTER TABLE questoes ADD COLUMN feddback TEXT DEFAULT ''""")
+
 conn.commit()
 conn.close()

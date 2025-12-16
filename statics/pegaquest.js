@@ -7,6 +7,8 @@ const API_URL = (host === "localhost" || host === "127.0.0.1")
   ? "http://127.0.0.1:5000"
   : "https://looped-tcc.onrender.com";
 
+
+  //Essa funçao pega a questao e todos os dados delas.
 function carregarQuestao() {
     fetch(`${API_URL}/questao`)
         .then(res => res.json())
@@ -18,24 +20,47 @@ function carregarQuestao() {
             document.querySelector(".r3").innerText = q.alternativas.alter3;
             document.querySelector(".r4").innerText = q.alternativas.alter4;
 
-            function checarResposta(escolha) {
-                if (escolha === q.altercorrect) {
-                    alert('✅ Resposta correta!');
-                    adicionarPontos(10);
-                } else {
-                    alert('❌ Resposta errada!');
-                }
+        function checarResposta(escolha) {
+        const feedbackDiv = document.getElementById("feedback");
 
-                cont += 1;
+        // trava os botões
+        document.querySelectorAll(".opcoes button").forEach(btn => {
+            btn.disabled = true;
+        });
 
-                if (cont < totalQuestoes) {
-                    carregarQuestao(); 
-                    document.getElementById("nrat").innerText = cont;
-                } else {
-                    alert('Você completou as ' + totalQuestoes + ' questões!');
-                    window.location.href = "index.html";
-                }
+        if (escolha === q.altercorrect) {
+            feedbackDiv.innerText = "✅ Resposta correta!";
+            feedbackDiv.style.background = "#e8f5e9";
+            feedbackDiv.style.borderLeft = "4px solid #43a047";
+            adicionarPontos(10);
+        } else {
+            feedbackDiv.innerText = q.feedback || "Sem feedback disponível :(";
+            feedbackDiv.style.background = "#ffecec";
+            feedbackDiv.style.borderLeft = "4px solid #e53935";
+        }
+
+        feedbackDiv.style.display = "block";
+
+        cont += 1;
+        document.getElementById("nrat").innerText = cont;
+
+        // espera o usuário LER
+        setTimeout(() => {
+            feedbackDiv.style.display = "none";
+
+            document.querySelectorAll(".opcoes button").forEach(btn => {
+                btn.disabled = false;
+            });
+
+            if (cont < totalQuestoes) {
+                carregarQuestao();
+            } else {
+                alert('Você completou as ' + totalQuestoes + ' questões!');
+                window.location.href = "index.html";
             }
+        }, 4000); //Tempo que o feedback aparece na tela
+    }
+
 
             // liga as funções aos botões
             document.querySelector(".r1").onclick = () => checarResposta("alter1");
