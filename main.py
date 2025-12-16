@@ -199,8 +199,8 @@ def adicionarpontos():
 
 #ATENÇAO !!!! A LINHA A BAIXO SO DEVE SER DESCOMENTADA CASO O BANCO DE DADOS QUE ESTA ONLINE SEJA APAGADO
 
-#with app.app_context():
-#   db.create_all()
+with app.app_context():
+   db.create_all()
 
 
 if __name__ == "__main__":
