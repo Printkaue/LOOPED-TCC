@@ -18,3 +18,38 @@ class Questao(db.Model):
     alter4 = db.Column(db.Text, nullable=False)
     altercorrect = db.Column(db.String(50), nullable=False)
     feddback = db.Column(db.Text, default="")
+
+#Tabelas de questionarios personalizados
+class Questionario(db.Model):
+    __tablename__ = "questionarios"
+
+    id = db.Column(db.Integer, primary_key=True)
+    titulo = db.Column(db.String(120), nullable=False)
+
+    criador_id = db.Column(db.Integer, nullable=False)
+
+class QuestaoQuestionario(db.Model):
+    __tablename__ = "questoes_questionario"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    questionario_id = db.Column(db.Integer, nullable=False)
+
+    enunciado = db.Column(db.Text, nullable=False)
+    alter1 = db.Column(db.Text, nullable=False)
+    alter2 = db.Column(db.Text, nullable=False)
+    alter3 = db.Column(db.Text, nullable=False)
+    alter4 = db.Column(db.Text, nullable=False)
+
+    correta = db.Column(db.String(50), nullable=False)
+    feedback = db.Column(db.Text, default="")
+
+class RespostaQuestionario(db.Model):
+    __tablename__ = "respostas_questionario"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    questionario_id = db.Column(db.Integer, nullable=False)
+    usuario_id = db.Column(db.Integer, nullable=False)
+
+    pontuacao = db.Column(db.Integer, default=0)

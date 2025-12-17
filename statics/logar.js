@@ -25,7 +25,7 @@ async function logar(){
             window.location.href = "index.html";
 
         }else if (data.tipo_conta == "professor"){
-            window.location.href = "index_prof.html"
+            window.location.href = "/criador.html";
         }
 
 

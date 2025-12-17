@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/statics/style_prof.css">
+    <title>CRIADOR</title>
+</head>
+<body>
+
+    <div class = "cabesalho">
+  <h1 class = "texto">LOOPED CRIADOR</h1>
+</div>
+
+<button id="btn-toggle">Adicionar Questão</button>
+
+<hr>
+
+<div class="rrr" id="resultado"></div>
+
+<div class="corpo" id="conteudo" style="display: none;">
+
+    <form id="formQuestao" class="formulario">
+        <h2 class="form_title">Adicionar Questão</h2>
+
+        <label>Enunciado:</label>
+        <textarea id="enunciado"></textarea>
+
+        <label>Alternativa 1:</label>
+        <input type="text" id="alter1">
+
+        <label>Alternativa 2:</label>
+        <input type="text" id="alter2">
+
+        <label>Alternativa 3:</label>
+        <input type="text" id="alter3">
+
+        <label>Alternativa 4:</label>
+        <input type="text" id="alter4">
+
+        <label>Alternativa correta (alterN):</label>
+        <input type="text" id="altercorrect">
+
+        <label>Feedback de erro :</label>
+        <input type="text" id="feedback">
+
+        <button type="button" class="btn" onclick="">Salvar</button>
+
+        <p id="resp" class="resp_text"></p>
+    </form>
+
+</div>
+    
+</body>
+</html>

@@ -55,9 +55,9 @@ def licoes():
 def creates():
     return render_template('create_cont.html')
 
-@app.route('/index_prof.html')
+@app.route('/criador.html')
 def profsc():
-    return render_template('index_prof.html')
+    return render_template('criador.html')
 
 @app.route('/adm.html')
 def admscr():
