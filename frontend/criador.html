@@ -12,13 +12,22 @@
   <h1 class = "texto">LOOPED CRIADOR</h1>
 </div>
 
-<button id="btn-toggle">Adicionar Questão</button>
+<button id="btn-toggle">Criar Questionario</button>
+<button id="btn-toggle2">Meus questionarios</button>
 
 <hr>
 
 <div class="rrr" id="resultado"></div>
 
 <div class="corpo" id="conteudo" style="display: none;">
+
+    <form id="formquestionario" class="formulario">
+        <label>Nome do seu Questionario:</label>
+        <input type="text" id="titulo">
+
+        <button type="button" class="btn" onclick="CriarQuestionario()">Salvar</button>
+
+    </form>
 
     <form id="formQuestao" class="formulario">
         <h2 class="form_title">Adicionar Questão</h2>
@@ -44,7 +53,10 @@
         <label>Feedback de erro :</label>
         <input type="text" id="feedback">
 
-        <button type="button" class="btn" onclick="">Salvar</button>
+        <label>Id do Questionario a qual essa questão deve pertencer:</label>
+        <input type="number" id="id_quest">
+
+        <button type="button" class="btn" onclick="criarquestoes()">Salvar</button>
 
         <p id="resp" class="resp_text"></p>
     </form>
@@ -52,4 +64,5 @@
 </div>
     
 </body>
+<script src="/statics/criador.js"></script>
 </html>

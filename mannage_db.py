@@ -1,5 +1,5 @@
 from main import db, app
-from modelos import Questao, Usuario
+from modelos import Questao, Usuario, Questionario
 
 # ✅ Função para listar todas as questões
 def listarquestoes():
@@ -26,6 +26,24 @@ def listarcontas():
         for u in usuarios:
             print(f"ID: {u.id} | | Email: {u.email} | Tipo: {u.tipo_conta} | Pontos: {u.pontos}")
         print("")
+
+#Funçao para listar questionarios 
+def listarquestionarios():
+    with app.app_context():
+        questionarios = Questionario.query.all()
+        if not questionarios:
+            print('Não encontramos nada')
+            return
+        print("==== Lista de Questionarios =====")
+        for q in questionarios:
+            print(f"ID: {q.id} | Titulo: {q.titulo}")
+
+def verquestoesdeumquestionario(id):
+    idq = id
+    with app.app_context():
+        questionario = Questionario.query.get(idq)
+        for q in questionario.questoes:
+            print(f"Enunciado: {q.enunciado}")
 
 # ✅ Adicionar nova questão
 def adicionarquestoes():
@@ -87,7 +105,9 @@ def menu():
         print("3 - Remover questão")
         print("4 - Ver todas as tabelas do banco")
         print("5 - Ver todos os usuários")
-        print("6 - Sair")
+        print("6 - Ver todos os questionarios")
+        print("7 - Ver questao de um questionario")
+        print("8 - Sair")
         r = input(": ")
 
         if r == "1":
@@ -101,6 +121,11 @@ def menu():
         elif r == "5":
             listarcontas()
         elif r == "6":
+            listarquestionarios()
+        elif r =="7":
+            rr = int(input("Digite o ID do questionario desejado: "))
+            verquestoesdeumquestionario(rr)
+        elif r == "8":
             break
         else:
             print("VAMOS LÁ CARA, O QUE ESTAVA PENSANDO?")

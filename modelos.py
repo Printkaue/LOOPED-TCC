@@ -28,12 +28,23 @@ class Questionario(db.Model):
 
     criador_id = db.Column(db.Integer, nullable=False)
 
+    questoes = db.relationship(
+        "QuestaoQuestionario",
+        backref="questionario",
+        cascade="all, delete-orphan",
+        lazy=True
+    )
+
 class QuestaoQuestionario(db.Model):
     __tablename__ = "questoes_questionario"
 
     id = db.Column(db.Integer, primary_key=True)
 
-    questionario_id = db.Column(db.Integer, nullable=False)
+    questionario_id = db.Column(
+        db.Integer,
+        db.ForeignKey("questionarios.id"),
+        nullable=False
+    )
 
     enunciado = db.Column(db.Text, nullable=False)
     alter1 = db.Column(db.Text, nullable=False)

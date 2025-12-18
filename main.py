@@ -4,7 +4,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from flask_cors import CORS
 from flask import render_template
 from flask_sqlalchemy import SQLAlchemy
-from modelos import Usuario, Questao
+from modelos import Usuario, Questao, Questionario, QuestaoQuestionario
 from extencoes import db
 from flask import session
 import logging
@@ -196,6 +196,63 @@ def adicionarpontos():
         "pontos_totais": usuario.pontos
     })
 
+@app.route("/add_questionario", methods=["POST"])
+def add_questionario():
+    # verifica login
+    if "user_id" not in session:
+        return jsonify({"erro": "Usuário não logado"}), 401
+
+    usuario = Usuario.query.get(session["user_id"])
+
+    # só professor pode criar
+    if not usuario or usuario.tipo_conta != "professor":
+        return jsonify({"erro": "Apenas professores podem criar questionários"}), 403
+
+    data = request.get_json()
+    titulo = data.get("titulo", "").strip()
+
+    if not titulo:
+        return jsonify({"erro": "Título do questionário é obrigatório"}), 400
+
+    novo = Questionario(
+        titulo=titulo,
+        criador_id=usuario.id
+    )
+
+    db.session.add(novo)
+    db.session.commit()
+
+    return jsonify({
+        "status": "ok",
+        "msg": "Questionário criado com sucesso",
+        "questionario_id": novo.id
+    })
+
+
+@app.route("/add_questaoper", methods=["POST"])
+def adicionarquestoespersonalizadas():
+    data = request.get_json()
+
+    campos = ["enunciado", "alter1", "alter2", "alter3", "alter4", "altercorrect", "feddback", "idquestt"]
+    for c in campos:
+        if c not in data or data[c].strip() == "":
+            return jsonify({"status": "erro", "msg": f"Campo '{c}' vazio."})
+
+    nova = QuestaoQuestionario(
+        questionario_id=data["idquestt"],
+        enunciado=data["enunciado"],
+        alter1=data["alter1"],
+        alter2=data["alter2"],
+        alter3=data["alter3"],
+        alter4=data["alter4"],
+        correta=data["altercorrect"],
+        feedback=data["feddback"]
+    )
+
+    db.session.add(nova)
+    db.session.commit()
+
+    return jsonify({"status": "ok", "msg": "Questão adicionada."})
 
 #ATENÇAO !!!! A LINHA A BAIXO SO DEVE SER DESCOMENTADA CASO O BANCO DE DADOS QUE ESTA ONLINE SEJA APAGADO
 
