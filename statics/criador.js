@@ -74,3 +74,52 @@ async function criarquestoes() {
   }
   
 }
+
+//Funçao para mostrar os questionarios
+async function mostrarquestionarios() {
+  try{
+    const req = await fetch(`${API_URL}/mostrarmeusquestionarios`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" }
+    });
+
+    const json = await req.json();
+
+    const div = document.getElementById("lista-questionarios");
+    div.innerHTML = "";
+
+    json.forEach(q => {
+      const card = document.createElement("div");
+      card.className = "card-questionario";
+
+      card.innerHTML = `
+        <h3>${q.titulo}</h3>
+        <p>ID: ${q.id}</p>
+        <p>Criador: ${q.criador_id}</p>
+      `;
+
+      card.onclick = () => verResultados(q.id);
+
+      div.appendChild(card);
+    });
+
+  }catch(err){
+    console.error("Erro ao carregar questionários", err);
+  }
+}
+
+async function verResultados(questionarioId) {
+  const res = await fetch(`${API_URL}/professor/questionario/${questionarioId}/resultados`);
+  const data = await res.json();
+
+  const div = document.getElementById("resultado");
+  div.style.color = "white";
+
+  div.innerHTML = `<h2>${data.questionario}</h2>`;
+
+  data.resultados.forEach(r => {
+    const p = document.createElement("p");
+    p.innerText = `${r.email} — ${r.pontuacao} pontos`;
+    div.appendChild(p);
+  });
+}

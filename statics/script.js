@@ -8,6 +8,10 @@ function abrirLicoes(){
     window.location.href = "licoes_screen.html";
 }
 
+async function abrirquest(){
+    window.location.href = "materiais.html";
+}
+
 //Funçao para atualizar o ranking
 async function atualizarrank() {
   try {

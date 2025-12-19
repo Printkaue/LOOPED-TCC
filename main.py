@@ -4,7 +4,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from flask_cors import CORS
 from flask import render_template
 from flask_sqlalchemy import SQLAlchemy
-from modelos import Usuario, Questao, Questionario, QuestaoQuestionario
+from modelos import Usuario, Questao, Questionario, QuestaoQuestionario, RespostaQuestionario
 from extencoes import db
 from flask import session
 import logging
@@ -46,6 +46,14 @@ def casa():
 @app.route('/index.html')
 def menu():
     return render_template('index.html')
+
+@app.route("/licoesquest.html")
+def tela_questoes():
+    return render_template("licoesquest.html")
+
+@app.route('/materiais.html')
+def materiais():
+    return render_template('materiais.html')
 
 @app.route('/licoes_screen.html')
 def licoes():
@@ -228,6 +236,33 @@ def add_questionario():
         "questionario_id": novo.id
     })
 
+@app.route("/mostrarquestionarios", methods=["GET"])
+def getquestoes():
+    questionarios = Questionario.query.all()
+    data = [{
+        "id": q.id,
+        "titulo": q.titulo,
+        "criador_id": q.criador_id
+    } for q in questionarios]
+
+    return jsonify(data)
+
+#Pega apenas questionarios de id especifico de seu criador
+@app.route("/mostrarmeusquestionarios", methods=["GET"])
+def getmyquestoes():
+    if "user_id" not in session:
+        return jsonify({"erro": "Usuário não logado"}), 401
+    
+    user_id = session["user_id"]
+
+    questionarios = Questionario.query.filter_by(criador_id = user_id).all()
+    data = [{
+        "id": q.id,
+        "titulo": q.titulo,
+        "criador_id": q.criador_id
+    } for q in questionarios]
+
+    return jsonify(data)
 
 @app.route("/add_questaoper", methods=["POST"])
 def adicionarquestoespersonalizadas():
@@ -254,8 +289,88 @@ def adicionarquestoespersonalizadas():
 
     return jsonify({"status": "ok", "msg": "Questão adicionada."})
 
-#ATENÇAO !!!! A LINHA A BAIXO SO DEVE SER DESCOMENTADA CASO O BANCO DE DADOS QUE ESTA ONLINE SEJA APAGADO
+@app.route("/questionario/<int:id>/questoes")
+def questoes_do_questionario(id):
+    questoes = QuestaoQuestionario.query.filter_by(questionario_id=id).all()
+    questao = random.choice(questoes)
+    return {
+        "id": questao.id,
+        "enunciado": questao.enunciado,
+        "alternativas": {
+            "alter1": questao.alter1,
+            "alter2": questao.alter2,
+            "alter3": questao.alter3,
+            "alter4": questao.alter4
+        },
+        "altercorrect": questao.correta,
+        "feedback": questao.feedback
+    }
 
+@app.route("/questionario/<int:id>/total")
+def total_questoes(id):
+    total = QuestaoQuestionario.query.filter_by(questionario_id=id).count()
+    return {"total": total}
+
+@app.route("/finalizar_questionario", methods=["POST"])
+def finalizarquestionario():
+    if "user_id" not in session:
+        return jsonify({"erro": "Usuario não logado"}), 401
+
+    data = request.get_json()
+    questionario_id = data.get("questionario_id")
+    pontuacao = data.get("pontuacao")
+    usuario_id = session["user_id"]
+
+    resposta = RespostaQuestionario(
+        questionario_id=questionario_id,
+        usuario_id = usuario_id,
+        pontuacao=pontuacao
+    )
+
+    db.session.add(resposta)
+    db.session.commit()
+
+    return jsonify({"status": "ok", "msg": "sua resposta foi registrada"})
+
+@app.route("/professor/questionario/<int:questionario_id>/resultados")
+def resultados_questionario(questionario_id):
+    
+    if "user_id" not in session:
+        return jsonify({"erro": "Usuário não logado"}), 401
+
+    professor = Usuario.query.get(session["user_id"])
+
+    if professor.tipo_conta != "professor":
+        return jsonify({"erro": "Acesso negado"}), 403
+
+    questionario = Questionario.query.filter_by(
+        id=questionario_id,
+        criador_id=professor.id
+    ).first()
+
+    if not questionario:
+        return jsonify({"erro": "Questionário não encontrado"}), 404
+
+    respostas = RespostaQuestionario.query.filter_by(
+        questionario_id=questionario_id
+    ).all()
+
+    resultado = []
+
+    for r in respostas:
+        usuario = Usuario.query.get(r.usuario_id)
+        resultado.append({
+            "email": usuario.email,
+            "pontuacao": r.pontuacao
+        })
+
+    return jsonify({
+        "questionario": questionario.titulo,
+        "resultados": resultado
+    })
+
+
+#ATENÇAO !!!! A LINHA A BAIXO SO DEVE SER DESCOMENTADA CASO O BANCO DE DADOS QUE ESTA ONLINE SEJA APAGADO
 with app.app_context():
    db.create_all()
 

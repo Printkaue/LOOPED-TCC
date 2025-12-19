@@ -99,3 +99,39 @@ hr {
   gap: 10px;
   color: white;
 }
+
+.lista-questionarios {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.card-questionario {
+    background: #1f1f1f;
+    border-radius: 12px;
+    padding: 16px;
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: transform 0.2s ease;
+}
+
+.card-questionario:hover {
+    transform: translateY(-4px);
+}
+
+.card-questionario h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+.card-questionario p {
+    margin: 4px 0;
+    font-size: 14px;
+    color: #ccc;
+}
+
+
+.resultado{
+  color: #ccc;
+}
