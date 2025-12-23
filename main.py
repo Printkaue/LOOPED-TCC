@@ -433,8 +433,10 @@ def removequest():
     })
 
 
-with app.app_context():
-   db.create_all()
+@app.route("/init_db")
+def init_db():
+    db.create_all()
+    return "Banco criado!"
 
 
 if __name__ == "__main__":
