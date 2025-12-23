@@ -59,6 +59,7 @@ function carregarQuestao() {
             feedbackDiv.style.background = "#e8f5e9";
             feedbackDiv.style.borderLeft = "4px solid #43a047";
             contador ++;
+            adicionarPontos(10)
         } else {
             feedbackDiv.innerText = q.feedback || "Sem feedback disponível :(";
             feedbackDiv.style.background = "#ffecec";
@@ -112,4 +113,26 @@ async function Finalizar() {
     })
   });
   console.log("Deu tudo certo");
+}
+
+async function adicionarPontos(qtd) {
+    try {
+        const req = await fetch(`${API_URL}/addpontos`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pontos: qtd })
+        });
+
+        const json = await req.json();
+
+        if (req.status !== 200) {
+            alert("Erro: " + (json.erro || "Não foi possível adicionar pontos."));
+            return;
+        }
+
+        alert(`+${qtd} pontos! Total atual: ${json.pontos_totais}`);
+    } catch (err) {
+        alert("Erro ao conectar ao servidor.");
+    }
 }

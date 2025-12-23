@@ -12,15 +12,33 @@
   <h1 class = "texto">LOOPED ADM</h1>
 </div>
 
-<button onclick="listarQuestoes()">Listar Questões</button>
 <button onclick="listarUsuarios()">Listar Usuários</button>
-<button id="btn-toggle">Adicionar Questão</button>
+<button id="btn-toggle2" onclick="mostrarquestionarios()">Modulos</button>
+<button id="btn-toggle">Adicionar Questão/Modulo</button>
 
 <hr>
 
 <div class="rrr" id="resultado"></div>
 
+<div id="lista-questionarios" class="lista-questionarios"></div>
+
 <div class="corpo" id="conteudo" style="display: none;">
+
+    <form id="formquestionario" class="formulario">
+        <label>Nome do seu Questionario:</label>
+        <input type="text" id="titulo">
+
+        <button type="button" class="btn" onclick="CriarQuestionario()">Salvar</button>
+
+    </form>
+
+    <form id="formquestionario" class="formulario">
+        <label>Id do Questionario a ser deletado:</label>
+        <input type="number" id="idquest">
+
+        <button type="button" class="btn" onclick="removerquest()">Salvar</button>
+
+    </form>
 
     <form id="formQuestao" class="formulario">
         <h2 class="form_title">Adicionar Questão</h2>
@@ -46,10 +64,14 @@
         <label>Feedback de erro :</label>
         <input type="text" id="feedback">
 
-        <button type="button" class="btn" onclick="enviarQuestao()">Salvar</button>
+        <label>Id do Questionario a qual essa questão deve pertencer:</label>
+        <input type="number" id="id_quest">
+
+        <button type="button" class="btn" onclick="criarquestoes()">Salvar</button>
 
         <p id="resp" class="resp_text"></p>
     </form>
+
 
 </div>
 

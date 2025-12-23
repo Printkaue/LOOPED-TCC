@@ -10,33 +10,13 @@ from flask import session
 import logging
 
 app = Flask(__name__, template_folder="frontend", static_folder="statics")
-CORS(app)
 
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get('DATABASE_URL', 'sqlite:///looped_local.db')
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
 
-print("BANCO USADO:", os.path.abspath("looped_local.db"))
-
 app.secret_key = os.environ.get("SECRET_KEY", os.urandom(32))
-
-#Funçao que pega as questoes 
-def get_random_questao():
-    todas = Questao.query.all()
-    questao = random.choice(todas)
-    return {
-        "id": questao.id,
-        "enunciado": questao.enunciado,
-        "alternativas": {
-            "alter1": questao.alter1,
-            "alter2": questao.alter2,
-            "alter3": questao.alter3,
-            "alter4": questao.alter4
-        },
-        "altercorrect": questao.altercorrect,
-        "feedback": questao.feddback
-    }
 
 #Acesso das paginas
 @app.route('/')
@@ -45,6 +25,8 @@ def casa():
 
 @app.route('/index.html')
 def menu():
+    if "user_id" not in session:
+        return jsonify({"status": "erro", "msg": "Usuario não logado"}), 401
     return render_template('index.html')
 
 @app.route("/licoesquest.html")
@@ -59,6 +41,10 @@ def materiais():
 def licoes():
     return render_template('licoes_screen.html')
 
+@app.route('/licoesmenu.html')
+def licoesmenu():
+    return render_template('licoesmenu.html')
+
 @app.route('/create_cont.html')
 def creates():
     return render_template('create_cont.html')
@@ -69,14 +55,17 @@ def profsc():
 
 @app.route('/adm.html')
 def admscr():
+    #Adicionar uma verificaçao de segurança aqui 
     return render_template('adm.html')
 
+@app.route('/estudos.html')
+def  estudo():
+    return render_template("estudos.html")
 
 #meche com o banco de dados 
 @app.route('/questao')
 def retornar_questao():
-    return jsonify(get_random_questao())
-
+    pass
 
 @app.route('/criarconta', methods=['POST'])
 def adicionarconta():
@@ -98,7 +87,6 @@ def adicionarconta():
     except Exception as e:
         print(e)
         return jsonify({"erro": "Email já cadastrado ou erro no servidor"}), 400
-
 
 @app.route('/login', methods=['POST'])
 def fazerlogin():
@@ -169,10 +157,20 @@ def add_questao():
 
     return jsonify({"status": "ok", "msg": "Questão adicionada."})
 
+@app.route("/getuser", methods=["GET"])
+def getuser():
+    if "user_id" not in session:
+        return jsonify({"status": "erro", "msg": "usuario não logado"})
+    
+    userid = session["user_id"]
+    user = Usuario.query.get(userid)
+
+    return jsonify({"status": "ok", "email": user.email, "pontos": user.pontos})
+
 @app.route('/rank')
 def carregar_ranking():
 
-    top3 = Usuario.query.order_by(Usuario.pontos.desc()).limit(3).all()
+    top3 = Usuario.query.filter_by(tipo_conta="normal").order_by(Usuario.pontos.desc()).limit(3).all()
 
     resultado = [
         {"email": u.email, "pontos": u.pontos}
@@ -224,7 +222,8 @@ def add_questionario():
 
     novo = Questionario(
         titulo=titulo,
-        criador_id=usuario.id
+        criador_id=usuario.id,
+        tipo="professor"
     )
 
     db.session.add(novo)
@@ -238,7 +237,7 @@ def add_questionario():
 
 @app.route("/mostrarquestionarios", methods=["GET"])
 def getquestoes():
-    questionarios = Questionario.query.all()
+    questionarios = Questionario.query.filter_by(tipo="professor").all()
     data = [{
         "id": q.id,
         "titulo": q.titulo,
@@ -246,6 +245,43 @@ def getquestoes():
     } for q in questionarios]
 
     return jsonify(data)
+
+#Pega apenas questionarios oficiais
+@app.route("/mostrarquestionariosoficiais", methods=["GET"])
+def getquestoesof():
+    questionarios = Questionario.query.filter_by(tipo="modulo").all()
+    data = [{
+        "id": q.id,
+        "titulo": q.titulo,
+        "criador_id": q.criador_id
+    } for q in questionarios]
+
+    return jsonify(data)
+
+#Endpoint para questionarios oficiais
+@app.route("/add_questionarioof", methods=["POST"])
+def add_questionarioof():
+
+    data = request.get_json()
+    titulo = data.get("titulo", "").strip()
+
+    if not titulo:
+        return jsonify({"erro": "Título do questionário é obrigatório"}), 400
+
+    novo = Questionario(
+        titulo=titulo,
+        criador_id=0,
+        tipo="modulo"
+    )
+
+    db.session.add(novo)
+    db.session.commit()
+
+    return jsonify({
+        "status": "ok",
+        "msg": "Questionário criado com sucesso",
+        "questionario_id": novo.id
+    })
 
 #Pega apenas questionarios de id especifico de seu criador
 @app.route("/mostrarmeusquestionarios", methods=["GET"])
@@ -266,6 +302,7 @@ def getmyquestoes():
 
 @app.route("/add_questaoper", methods=["POST"])
 def adicionarquestoespersonalizadas():
+    #Colocar uma camada de segurança aqui depois 
     data = request.get_json()
 
     campos = ["enunciado", "alter1", "alter2", "alter3", "alter4", "altercorrect", "feddback", "idquestt"]
@@ -369,8 +406,33 @@ def resultados_questionario(questionario_id):
         "resultados": resultado
     })
 
+@app.route("/removerquest", methods=["POST"])
+def removequest():
 
-#ATENÇAO !!!! A LINHA A BAIXO SO DEVE SER DESCOMENTADA CASO O BANCO DE DADOS QUE ESTA ONLINE SEJA APAGADO
+    data = request.get_json()
+    questionario_id = data.get("questionario_id")
+
+    if not questionario_id:
+        return jsonify({"erro": "ID do questionário é obrigatório"}), 400
+    
+    questionario = Questionario.query.get(questionario_id)
+
+    if not questionario:
+        return jsonify({"erro": "Questionário não encontrado"}), 404
+
+    RespostaQuestionario.query.filter_by(questionario_id=questionario_id).delete()
+
+    QuestaoQuestionario.query.filter_by(questionario_id=questionario_id).delete()
+
+    db.session.delete(questionario)
+    db.session.commit()
+
+    return jsonify({
+        "status": "ok",
+        "msg": "Questionário removido com sucesso"
+    })
+
+
 with app.app_context():
    db.create_all()
 

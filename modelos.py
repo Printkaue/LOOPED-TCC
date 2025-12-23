@@ -25,8 +25,8 @@ class Questionario(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     titulo = db.Column(db.String(120), nullable=False)
-
-    criador_id = db.Column(db.Integer, nullable=False)
+    tipo = db.Column(db.String(120), nullable=False, default="professor")
+    criador_id = db.Column(db.Integer, nullable=False, default=0) #O id padrao é zero pois é neles que ficam os questionarios oficiais já que nunca vai existir um usuario com id=0
 
     questoes = db.relationship(
         "QuestaoQuestionario",

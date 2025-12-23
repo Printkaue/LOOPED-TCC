@@ -123,3 +123,24 @@ async function verResultados(questionarioId) {
     div.appendChild(p);
   });
 }
+
+async function removerquest() {
+
+  const questionarioId = document.getElementById("idquest").value;
+
+  const res = await fetch(`${API_URL}/removerquest`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      questionario_id: questionarioId
+    })
+  });
+
+  const data = await res.json();
+
+  if (data.status === "ok") {
+    alert("Questionário removido com sucesso");
+  } else {
+    alert(data.erro || "Erro ao remover questionário");
+  }
+}

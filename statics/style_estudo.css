@@ -1,0 +1,26 @@
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #000;
+  font-family: Arial, sans-serif;
+  color: #db00c9;
+}
+
+.cabesalho {
+  background: #242424;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.texto {
+  font-size: 26px;
+  color: #db00c9;
+  font-weight: bold;
+}

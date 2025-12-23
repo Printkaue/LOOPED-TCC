@@ -11,7 +11,7 @@ conn = conectar()
 cursor = conn.cursor()
 
 #Linha que deve ser executada
-cursor.execute("""ALTER TABLE questoes ADD COLUMN feddback TEXT DEFAULT ''""")
+cursor.execute("""ALTER TABLE questionarios ADD COLUMN tipo NUMBER DEFAULT 'professor'""")
 
 conn.commit()
 conn.close()

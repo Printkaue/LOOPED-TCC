@@ -78,6 +78,7 @@ async function adicionarPontos(qtd) {
     try {
         const req = await fetch(`${API_URL}/addpontos`, {
             method: "POST",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ pontos: qtd })
         });
