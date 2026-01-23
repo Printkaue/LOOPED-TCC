@@ -324,7 +324,7 @@ def adicionarquestoespersonalizadas():
     db.session.add(nova)
     db.session.commit()
 
-    return jsonify({"status": "ok", "msg": "Questão adicionada."})
+    return jsonify({"status": "ok", "msg": "Questão adicionada.", "questaoID": nova.id})
 
 @app.route("/questionario/<int:id>/questoes")
 def questoes_do_questionario(id):
@@ -431,6 +431,19 @@ def removequest():
         "status": "ok",
         "msg": "Questionário removido com sucesso"
     })
+
+@app.route("/remoquestao", methods=["POST"])
+def removerquestao():
+    data = request.get_json()
+    questaoid = data.get("questaoID")
+
+    if not questaoid:
+        return jsonify({"status": "erro", "msg": "Sem id de questao"})
+    
+    QuestaoQuestionario.query.filter_by(id = questaoid).delete()
+    db.session.commit()
+
+    return jsonify({"status": "ok"})
 
 
 @app.route("/init_db")

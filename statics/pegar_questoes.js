@@ -149,7 +149,7 @@ async function criarquestoes() {
 
     const json = await req.json();
     if (json.status === "ok"){
-      alert("Questao adicionada com sucesso ")
+      alert("Questao adicionada com sucesso, id: " + json.questaoID)
     }
   }catch(err){
     alert("OPS ! Sua questao não foi adicionada")
@@ -209,4 +209,25 @@ async function removerquest() {
   } else {
     alert(data.erro || "Erro ao remover questionário");
   }
+}
+
+async function removerQuestao() {
+  const questaoID = document.getElementById("idquestao").value;
+
+  const res = await fetch(`${API_URL}/remoquestao`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      questaoID: questaoID
+    })
+  });
+
+  const data = await res.json();
+
+  if (data.status === "ok"){
+    alert("Questão removida com sucesso")
+  } else {
+    alert("Erro ao remover a questão.")
+  }
+
 }
